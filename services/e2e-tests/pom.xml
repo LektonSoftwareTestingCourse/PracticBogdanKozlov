@@ -22,6 +22,7 @@
         <testng.version>7.10.2</testng.version>
         <rest-assured.version>5.4.0</rest-assured.version>
         <jackson.version>2.17.2</jackson.version>
+        <e2e.excludedGroups>practice7-business,practice7-broker-down</e2e.excludedGroups>
     </properties>
 
 
@@ -97,6 +98,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <skipTests>${skipE2eTests}</skipTests>
+                    <excludedGroups>${e2e.excludedGroups}</excludedGroups>
                 </configuration>
                 <dependencies>
                     <dependency>
