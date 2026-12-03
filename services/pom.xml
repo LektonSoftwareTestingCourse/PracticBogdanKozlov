@@ -29,7 +29,11 @@
         <springdoc.version>2.7.0</springdoc.version>
         <lombok.version>1.18.38</lombok.version>
         <checkstyle.version>3.6.0</checkstyle.version>
+        <jacoco.version>0.8.15</jacoco.version>
         <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
+        <testcontainers.version>1.21.4</testcontainers.version>
+        <skipITs>true</skipITs>
+        <integrationTestReportsDirectory>failsafe-reports</integrationTestReportsDirectory>
         <!-- E2E require docker compose; enabled via -Pe2e-tests -->
         <skipE2eTests>true</skipE2eTests>
     </properties>
@@ -104,6 +108,29 @@
             </properties>
         </profile>
 
+
+        <profile>
+            <id>api-tests</id>
+            <modules>
+                <module>api-tests</module>
+            </modules>
+        </profile>
+
+
+        <profile>
+            <id>integration-tests</id>
+            <properties>
+                <skipITs>false</skipITs>
+            </properties>
+            <modules>
+                <module>common</module>
+                <module>card-management</module>
+                <module>authorization</module>
+                <module>transaction-logger</module>
+                <!-- The Switch IT runs the executable jars packaged by these modules. -->
+                <module>switch</module>
+            </modules>
+        </profile>
 
         <profile>
             <id>authorization</id>
@@ -183,6 +210,24 @@
         <pluginManagement>
             <plugins>
                 <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-failsafe-plugin</artifactId>
+                    <configuration>
+                        <skipITs>${skipITs}</skipITs>
+                        <failIfNoTests>true</failIfNoTests>
+                        <reportsDirectory>${project.build.directory}/${integrationTestReportsDirectory}</reportsDirectory>
+                        <summaryFile>${project.build.directory}/${integrationTestReportsDirectory}/failsafe-summary.xml</summaryFile>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>integration-test</goal>
+                                <goal>verify</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+                <plugin>
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>
                     <configuration>
@@ -223,6 +268,26 @@
                         <failOnViolation>true</failOnViolation>
                         <violationSeverity>warning</violationSeverity>
                     </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.jacoco</groupId>
+                    <artifactId>jacoco-maven-plugin</artifactId>
+                    <version>${jacoco.version}</version>
+                    <executions>
+                        <execution>
+                            <id>prepare-agent</id>
+                            <goals>
+                                <goal>prepare-agent</goal>
+                            </goals>
+                        </execution>
+                        <execution>
+                            <id>report</id>
+                            <phase>verify</phase>
+                            <goals>
+                                <goal>report</goal>
+                            </goals>
+                        </execution>
+                    </executions>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
