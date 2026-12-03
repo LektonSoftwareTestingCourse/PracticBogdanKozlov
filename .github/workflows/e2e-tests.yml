@@ -3,7 +3,7 @@ name: Practice 7 E2E
 on:
   push:
     branches:
-      - practice-7
+      - practic-7
     paths:
       - 'services/**'
       - 'scripts/e2e-tests.sh'
