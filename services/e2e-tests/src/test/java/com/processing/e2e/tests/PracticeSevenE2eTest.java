@@ -1,5 +1,6 @@
 package com.processing.e2e.tests;
 
+import io.qameta.allure.Link;
 import io.restassured.config.HttpClientConfig;
 import io.restassured.config.JsonConfig;
 import io.restassured.config.RestAssuredConfig;
@@ -32,6 +33,9 @@ import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertTrue;
 
 public class PracticeSevenE2eTest {
+    private static final String E2E_REPORT =
+            "https://github.com/LektonSoftwareTestingCourse/PracticBogdanKozlov/blob/258720b"
+                    + "/docs/practice-7/e2e-report.md#";
     private static final String GATEWAY = System.getProperty("e2e.gateway.url", "http://127.0.0.1:8080");
     private static final String JDBC = System.getProperty("e2e.jdbc.url", "jdbc:postgresql://127.0.0.1:5432/smp_db");
     private static final Duration LOG_TIMEOUT = Duration.ofSeconds(5);
@@ -49,6 +53,7 @@ public class PracticeSevenE2eTest {
                 .until(() -> gateway().get("/health").statusCode() == 200);
     }
 
+    @Link(name = "SC-001", url = E2E_REPORT + "sc-001-покупка-approved")
     @Test(groups = "practice7-business", description = "SC-001: approved purchase and its reservation")
     public void approvesPurchaseAndReservesExactAmount() throws SQLException {
         String pan = createCard(10_000, 50_000, 500_000);
@@ -63,6 +68,7 @@ public class PracticeSevenE2eTest {
         checks.assertAll();
     }
 
+    @Link(name = "SC-002", url = E2E_REPORT + "sc-002-недостаточно-средств")
     @Test(groups = "practice7-business", description = "SC-002: insufficient funds")
     public void declinesInsufficientFundsWithoutReserve() throws SQLException {
         String pan = createCard(1_000, 50_000, 500_000);
@@ -76,6 +82,7 @@ public class PracticeSevenE2eTest {
         checks.assertAll();
     }
 
+    @Link(name = "SC-003", url = E2E_REPORT + "sc-003-превышение-накопленного-дневного-лимита")
     @Test(groups = "practice7-business", description = "SC-003: cumulative daily limit")
     public void declinesOverLimitWithoutChangingCounters() throws SQLException {
         String pan = createCard(10_000, 2_000, 20_000);
@@ -96,6 +103,7 @@ public class PracticeSevenE2eTest {
         checks.assertAll();
     }
 
+    @Link(name = "SC-004", url = E2E_REPORT + "sc-004-возврат-и-повтор-по-тому-же-rrn")
     @Test(groups = "practice7-business", description = "SC-004: rollback and retry using the same RRN")
     public void restoresBalanceExactlyOnce() throws SQLException {
         String pan = createCard(10_000, 50_000, 500_000);
@@ -120,6 +128,7 @@ public class PracticeSevenE2eTest {
         checks.assertAll();
     }
 
+    @Link(name = "SC-005", url = E2E_REPORT + "sc-005-недоступность-rabbitmq-при-публикации")
     @Test(groups = "practice7-broker-down", description = "SC-005: publish fails while RabbitMQ is stopped")
     public void rollsBackWhenBrokerIsUnavailable() throws SQLException {
         String pan = createCard(10_000, 50_000, 500_000);

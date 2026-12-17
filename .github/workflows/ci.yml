@@ -118,6 +118,20 @@ jobs:
         if-no-files-found: error
         retention-days: 14
 
+  coverage-trend:
+    if: always() && !cancelled() && github.ref_name == 'practice-8'
+    needs: java-services
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+    - uses: actions/checkout@v4
+    - name: Summarize coverage from JaCoCo XML artifacts
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 scripts/jacoco-trend.py | tee -a "$GITHUB_STEP_SUMMARY"
+
   frontend-dashboard:
     runs-on: ubuntu-latest
     needs: base-lint
