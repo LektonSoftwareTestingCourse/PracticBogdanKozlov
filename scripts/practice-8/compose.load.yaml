@@ -1,0 +1,43 @@
+services:
+  postgres:
+    container_name: practice8-smp-postgres
+  rabbitmq:
+    container_name: practice8-smp-rabbitmq
+  gateway:
+    container_name: practice8-smp-gateway
+  card-management:
+    container_name: practice8-smp-card-management
+  switch:
+    container_name: practice8-smp-switch
+  authorization:
+    container_name: practice8-smp-authorization
+  bin-lookup:
+    container_name: practice8-smp-bin-lookup
+  notification-service:
+    container_name: practice8-smp-notification
+  merchant-acquirer:
+    container_name: practice8-smp-merchant-acquirer
+  transaction-logger:
+    container_name: practice8-smp-transaction-logger
+  dashboard:
+    container_name: practice8-smp-dashboard
+  prometheus:
+    container_name: practice8-smp-prometheus
+  grafana:
+    container_name: practice8-smp-grafana
+  loki:
+    container_name: practice8-smp-loki
+  promtail:
+    container_name: practice8-smp-promtail
+  terminal-simulator:
+    environment:
+      GATEWAY_URL: http://observer:8080
+    depends_on:
+      - observer
+  observer:
+    image: python:3.13-slim-bookworm
+    command: [python, /observer.py]
+    volumes:
+      - ./scripts/practice-8/observe-gateway.py:/observer.py:ro
+    networks:
+      - smp-network
