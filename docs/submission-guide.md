@@ -35,7 +35,7 @@
 | 5 | E2E-отчёт + баг-репорты | `docs/practice-5/e2e-report.md` | ✅ `e2e-tests` (вручную) | ✅ skill-2 |
 | 6 | CI/CD и нагрузочный smoke (Test Summary Report) | `docs/practice-6/test-summary.md` | ✅ `load-smoke` (вручную) | ✅ skill-3 |
 | 7 | Отчёт по метрикам | `docs/practice-7/metrics-report.md` | — | ✅ (скилл не готов) |
-| 8 | Тестовая стратегия | `docs/practice-8/test-strategy.md` | — | Защита |
+| 8 | Финальная тестовая стратегия и нагрузочный smoke | `docs/practice-8/strategy.md`, `docs/practice-8/load-report.md`, `docs/practice-8/img/` | Allure и JaCoCo в Actions | Защита |
 
 ## Синхронизация с эталонным репозиторием
 
