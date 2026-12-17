@@ -38,7 +38,7 @@ on:
 # Отменяем предыдущие незавершённые прогоны в том же репозитории/ветке.
 concurrency:
   group: ci-${{ github.repository }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_name != 'practice-8' }}
 
 jobs:
   base-lint:
@@ -68,9 +68,13 @@ jobs:
 
   java-services:
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     needs: [ base-lint, build-common ]
 
     strategy:
+      fail-fast: false
       matrix:
         service: [ gateway, switch, authorization, card-management, terminal-simulator, merchant-acquirer, transaction-logger ]
 
@@ -98,8 +102,15 @@ jobs:
     - name: Build services and run unit tests
       run: mvn -f services/pom.xml -P${{ matrix.service }} install -Dcheckstyle.skip=true
 
+    - name: Publish unit test report
+      if: always() && contains(fromJSON('["gateway", "switch", "authorization", "card-management"]'), matrix.service)
+      uses: ./.github/actions/allure-report
+      with:
+        suite: unit-${{ matrix.service }}
+        results: services/${{ matrix.service }}/target/allure-results
+
     - name: Upload JaCoCo report
-      if: success() && (matrix.service == 'gateway' || matrix.service == 'switch' || matrix.service == 'authorization' || matrix.service == 'card-management')
+      if: always() && hashFiles(format('services/{0}/target/site/jacoco/jacoco.xml', matrix.service)) != ''
       uses: actions/upload-artifact@v4
       with:
         name: jacoco-${{ matrix.service }}

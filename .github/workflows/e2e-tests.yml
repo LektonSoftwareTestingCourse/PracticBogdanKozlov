@@ -1,23 +1,26 @@
-name: Practice 7 E2E
+name: Practice 7 and 8 E2E
 
 on:
   push:
     branches:
       - practice-7
+      - practice-8
     paths:
       - 'services/**'
       - 'scripts/e2e-tests.sh'
       - 'docker-compose.yaml'
       - '.env.example'
       - '.github/workflows/e2e-tests.yml'
+      - '.github/actions/allure-report/**'
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
   group: e2e-tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_name != 'practice-8' }}
 
 jobs:
   e2e-tests:
@@ -36,6 +39,12 @@ jobs:
         run: docker compose up -d --build --wait --wait-timeout 240
       - name: Run Practice 7 scenarios
         run: bash scripts/e2e-tests.sh
+      - name: Publish E2E test report
+        if: always()
+        uses: ./.github/actions/allure-report
+        with:
+          suite: e2e
+          results: services/e2e-tests/target/allure-results
       - name: Upload E2E results
         if: always()
         uses: actions/upload-artifact@v4

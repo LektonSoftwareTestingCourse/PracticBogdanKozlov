@@ -1,0 +1,81 @@
+name: Publish Allure report
+description: Generate an Allure 2 report and preserve the trend for this branch and test suite.
+inputs:
+  suite:
+    description: Unique suite name within this repository.
+    required: true
+  results:
+    description: Allure results directory relative to the repository root.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Find current results
+      id: results
+      shell: bash
+      env:
+        INPUT_RESULTS: ${{ inputs.results }}
+      run: |
+        if [[ -d "$INPUT_RESULTS" ]] && compgen -G "$INPUT_RESULTS/*-result.json" > /dev/null; then
+          echo 'found=true' >> "$GITHUB_OUTPUT"
+        else
+          echo '::warning::No Allure test results were produced.'
+        fi
+    - name: Restore previous report history
+      if: steps.results.outputs.found == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        INPUT_RESULTS: ${{ inputs.results }}
+        INPUT_SUITE: ${{ inputs.suite }}
+        REPOSITORY_ID: ${{ github.repository_id }}
+      run: |
+        history_id=$(gh api --paginate --slurp --method GET \
+          "repos/$GITHUB_REPOSITORY/actions/artifacts" -f "name=allure-history-$INPUT_SUITE" -F per_page=100 |
+          jq -r --arg branch "$GITHUB_REF_NAME" --argjson repo "$REPOSITORY_ID" --argjson run "$GITHUB_RUN_ID" \
+            'map(.artifacts[]) | map(select(.expired == false and .workflow_run.head_branch == $branch
+              and .workflow_run.head_repository_id == $repo and .workflow_run.id < $run)) |
+              max_by(.workflow_run.id) | .id // empty')
+        if [[ -n "$history_id" ]]; then
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$history_id/zip" > "$RUNNER_TEMP/allure-history.zip"
+          unzip -oq "$RUNNER_TEMP/allure-history.zip" -d "$INPUT_RESULTS/history"
+        fi
+    - name: Generate the Allure 2 report
+      if: steps.results.outputs.found == 'true'
+      shell: bash
+      env:
+        INPUT_RESULTS: ${{ inputs.results }}
+        INPUT_SUITE: ${{ inputs.suite }}
+      run: |
+        version=2.34.1
+        archive="allure-commandline-$version.zip"
+        curl --fail --silent --show-error --retry 4 \
+          "https://repo.maven.apache.org/maven2/io/qameta/allure/allure-commandline/$version/$archive" \
+          -o "$RUNNER_TEMP/$archive"
+        echo "6eb2e037604744d4ba1f9cad3676cf286974aca48f7839d9b2f7688e1efd79f2  $RUNNER_TEMP/$archive" | sha256sum --check
+        unzip -oq "$RUNNER_TEMP/$archive" -d "$RUNNER_TEMP"
+        jq -n --arg name "$INPUT_SUITE" --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+          --argjson build "$GITHUB_RUN_NUMBER" \
+          '{name:"GitHub Actions", type:"github", buildOrder:$build, buildName:("Run " + ($build|tostring)),
+            buildUrl:$url, reportUrl:$url, reportName:$name}' > "$INPUT_RESULTS/executor.json"
+        "$RUNNER_TEMP/allure-$version/bin/allure" generate "$INPUT_RESULTS" --clean -o target/allure-report
+        points=$(jq length target/allure-report/widgets/history-trend.json)
+        echo "Allure Trend ($INPUT_SUITE): $points run(s)" | tee -a "$GITHUB_STEP_SUMMARY"
+    - name: Upload the Allure report
+      if: steps.results.outputs.found == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: allure-report-${{ inputs.suite }}
+        path: target/allure-report/
+        if-no-files-found: error
+        overwrite: true
+        retention-days: 30
+    - name: Save Allure history for the next run
+      if: steps.results.outputs.found == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: allure-history-${{ inputs.suite }}
+        path: target/allure-report/history/
+        if-no-files-found: error
+        overwrite: true
+        retention-days: 30
