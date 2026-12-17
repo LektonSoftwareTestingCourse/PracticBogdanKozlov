@@ -62,7 +62,14 @@
 | Unit | [CI #23, Trend из трёх прогонов](https://github.com/LektonSoftwareTestingCourse/PracticBogdanKozlov/actions/runs/50117393375) | [Gateway](https://github.com/LektonSoftwareTestingCourse/PracticBogdanKozlov/actions/runs/50117393375/artifacts/17146256142), [Switch](https://github.com/LektonSoftwareTestingCourse/PracticBogdanKozlov/actions/runs/50117393375/artifacts/17145009564), [Authorization](https://github.com/LektonSoftwareTestingCourse/PracticBogdanKozlov/actions/runs/50117393375/artifacts/17145531897), [Card Management](https://github.com/LektonSoftwareTestingCourse/PracticBogdanKozlov/actions/runs/50117393375/artifacts/17146191269) |
 | E2E | [#3](https://github.com/LektonSoftwareTestingCourse/PracticBogdanKozlov/actions/runs/50115693437) · [#4, Trend из двух прогонов](https://github.com/LektonSoftwareTestingCourse/PracticBogdanKozlov/actions/runs/50116565193#summary-154527407774) | [Allure E2E #4](https://github.com/LektonSoftwareTestingCourse/PracticBogdanKozlov/actions/runs/50116565193/artifacts/17146405935) |
 
-На снимке E2E Trend видны прогоны № 3 и № 4, по пять успешных сценариев в каждом. [Скриншот опубликованного Allure](img/allure-e2e-trend.png).
+Во всех трёх прогонах CI № 21–23 прошли **100 unit-тестов** в четырёх модулях. Снимки из прогона № 23 показывают количество тестов и Trend по каждому модулю.
+
+- 18 тестов. [Gateway](img/allure-unit-gateway.png)
+- 61 тест. [Switch](img/allure-unit-switch.png)
+- 11 тестов. [Authorization](img/allure-unit-authorization.png)
+- 10 тестов. [Card Management](img/allure-unit-card-management.png)
+
+На снимке E2E Trend видны прогоны № 3 и № 4, по пять успешных сценариев в каждом. [Скриншот Allure E2E](img/allure-e2e-trend.png).
 
 После скачивания распакуйте архив и отдайте каталог через `python3 -m http.server 8000 --bind 127.0.0.1 --directory <каталог-отчёта>`. В `http://127.0.0.1:8000` открывается главная страница с графиком Trend, Suites показывает отдельные тесты и ссылки на сценарии. [Документация Allure о переносе истории](https://allurereport.org/docs/history-and-retries/).
 
